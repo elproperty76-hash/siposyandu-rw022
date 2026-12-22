@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiPosyandu Anggrek Bulan - RW 022 Bumi Pesona Asri</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js untuk grafik interaktif -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- ExcelJS untuk export file .xlsx dengan styling, warna, dan multi-sheet -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <!-- Font Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: white !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+    .print-only { display: none; }
+    /* Smooth scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col md:flex-row">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
+
+  <!-- Sidebar (Desktop) -->
+  <aside class="no-print hidden md:flex md:flex-col md:w-64 lg:w-72 bg-emerald-900 text-white min-h-screen sticky top-0 h-screen shadow-xl z-30">
+    <div class="p-6 border-b border-emerald-800 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center shadow-lg shrink-0">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-bold text-base leading-tight tracking-tight">SiPosyandu Anggrek Bulan</h1>
+        <p class="text-[11px] text-emerald-200 font-medium">RW 022 Bumi Pesona Asri, Jelegong</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+      <button onclick="switchTab('dashboard')" id="nav-desktop-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-emerald-700 text-white shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard & SKDN
+      </button>
+      <button onclick="switchTab('sasaran')" id="nav-desktop-sasaran" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/80 transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Data Sasaran Terpadu
+      </button>
+      <button onclick="switchTab('pelayanan')" id="nav-desktop-pelayanan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/80 transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        Pelayanan 5 Langkah
+      </button>
+      <button onclick="switchTab('laporan')" id="nav-desktop-laporan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/80 transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Laporan F1 / SIP
+      </button>
+      <button onclick="switchTab('kader')" id="nav-desktop-kader" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/80 transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        Data Kader per RT
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-emerald-800 space-y-2.5">
+      <div class="bg-emerald-950/60 rounded-xl p-3 text-xs">
+        <div class="text-emerald-300 font-semibold mb-1">Alur Pelaporan Wilayah</div>
+        <div class="text-emerald-100/90 leading-relaxed">Kader &rarr; Bidan Desa / Pustu Jelegong &rarr; Puskesmas Rancaekek &rarr; Dinkes Kab. Bandung</div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="backupDataJSON()" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[11px] font-semibold text-white transition-colors flex items-center justify-center gap-1.5" title="Simpan cadangan data ke file .json">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          Simpan File
+        </button>
+        <label class="py-2 px-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-[11px] font-semibold text-white transition-colors flex items-center justify-center gap-1.5 cursor-pointer" title="Lanjutkan pendataan dari file .json">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Lanjutkan
+          <input type="file" accept=".json" onchange="restoreDataJSON(event)" class="hidden" />
+        </label>
+      </div>
+      <button onclick="confirmResetData()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-800/70 hover:bg-rose-600 text-xs font-semibold text-emerald-100 hover:text-white transition-colors flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        Kosongkan Semua Data
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+    <!-- Top Header -->
+    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="md:hidden w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">SiPosyandu Anggrek Bulan - RW 022 Bumi Pesona Asri</h2>
+          <p class="text-xs text-slate-500">Desa Jelegong, Kec. Rancaekek, Kab. Bandung, Jawa Barat</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Tombol Simpan Cepat -->
+        <button onclick="simpanDanTandai()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span>Simpan</span>
+        </button>
+        <span id="lastSavedLabel" class="hidden sm:inline text-[11px] text-slate-500 font-medium"></span>
+        <!-- Connection Status Badge -->
+        <div id="networkBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="networkText">Online</span>
+        </div>
+        <!-- Role Switcher -->
+        <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl p-1 border border-slate-200">
+          <span class="text-[11px] font-semibold text-slate-500 pl-2 hidden sm:inline">Peran:</span>
+          <select id="roleSelect" onchange="changeRole(this.value)" class="bg-white text-xs font-semibold text-slate-700 rounded-lg px-2.5 py-1.5 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+            <option value="Kader Posyandu">Kader Posyandu</option>
+            <option value="Bidan Desa">Bidan Desa Jelegong</option>
+            <option value="Admin RW 022 / Puskesmas">Admin RW 022 / Puskesmas</option>
+          </select>
+        </div>
+        <!-- Kader Aktif Switcher -->
+        <div class="flex items-center gap-1.5 bg-emerald-50 rounded-xl p-1 border border-emerald-200">
+          <span class="text-[11px] font-semibold text-emerald-700 pl-2 hidden sm:inline">Kader:</span>
+          <select id="activeKaderSelect" onchange="setActiveKader(this.value)" class="bg-white text-xs font-semibold text-emerald-800 rounded-lg px-2.5 py-1.5 border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+            <option value="">Semua RT (Mode Umum)</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Container -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="space-y-6">
+        <!-- Filter Wilayah Khusus RW 022 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+              Filter Wilayah RW 022 Bumi Pesona Asri & Periode
+            </h3>
+            <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Desa Jelegong</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Wilayah RT (RW 022)</label>
+              <select id="filterRT" onchange="renderAll()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Semua">Semua RT (01 - 09)</option>
+                <option value="RT 01">RT 01 / RW 022</option>
+                <option value="RT 02">RT 02 / RW 022</option>
+                <option value="RT 03">RT 03 / RW 022</option>
+                <option value="RT 04">RT 04 / RW 022</option>
+                <option value="RT 05">RT 05 / RW 022</option>
+                <option value="RT 06">RT 06 / RW 022</option>
+                <option value="RT 07">RT 07 / RW 022</option>
+                <option value="RT 08">RT 08 / RW 022</option>
+                <option value="RT 09">RT 09 / RW 022 (Griya Langkah Waspada)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Bulan</label>
+              <select id="filterBulan" onchange="renderAll()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="12">Desember</option>
+                <option value="11">November</option>
+                <option value="10">Oktober</option>
+                <option value="09">September</option>
+                <option value="08">Agustus</option>
+                <option value="01">Januari</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Tahun</label>
+              <select id="filterTahun" onchange="renderAll()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Cards SKDN -->
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase">S (Balita)</span>
+              <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">S</span>
+            </div>
+            <div id="stat-S" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">Seluruh sasaran</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase">K (KMS)</span>
+              <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center">K</span>
+            </div>
+            <div id="stat-K" class="text-2xl sm:text-3xl font-extrabold text-sky-700">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">Punya buku KMS</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase">D (Timbang)</span>
+              <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">D</span>
+            </div>
+            <div id="stat-D" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">Datang ditimbang</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase">N (Naik BB)</span>
+              <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 font-bold text-xs flex items-center justify-center">N</span>
+            </div>
+            <div id="stat-N" class="text-2xl sm:text-3xl font-extrabold text-teal-700">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">Berat badan naik</div>
+          </div>
+          <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-sm">
+            <div class="text-xs font-semibold text-emerald-100 uppercase mb-2">Cakupan D/S</div>
+            <div id="stat-DS" class="text-2xl sm:text-3xl font-extrabold">0%</div>
+            <div class="text-[11px] text-emerald-100 mt-1">Target &ge; 80%</div>
+          </div>
+          <div class="bg-gradient-to-br from-teal-600 to-cyan-700 rounded-2xl p-4 text-white shadow-sm">
+            <div class="text-xs font-semibold text-teal-100 uppercase mb-2">Rasio N/D</div>
+            <div id="stat-ND" class="text-2xl sm:text-3xl font-extrabold">0%</div>
+            <div class="text-[11px] text-teal-100 mt-1">Pertumbuhan baik</div>
+          </div>
+        </div>
+
+        <!-- Charts & Early Warning -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Bar Chart SKDN -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-1">Grafik Cakupan SKDN</h3>
+            <p class="text-xs text-slate-500 mb-4">Perbandingan Sasaran, KMS, Ditimbang, dan Naik BB</p>
+            <div class="h-56 relative">
+              <canvas id="chartSKDN"></canvas>
+            </div>
+          </div>
+
+          <!-- Doughnut Chart Status Gizi -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-sm mb-1">Distribusi Status Gizi Balita</h3>
+            <p class="text-xs text-slate-500 mb-4">Hasil penimbangan bulan terpilih</p>
+            <div class="h-56 relative">
+              <canvas id="chartGizi"></canvas>
+            </div>
+          </div>
+
+          <!-- Peringatan Dini Stunting / Gizi Kurang -->
+          <div class="bg-white rounded-2xl p-5 border border-rose-200 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-rose-800 text-sm flex items-center gap-2">
+                <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                Peringatan Dini Gizi
+              </h3>
+              <span id="badgeAlertCount" class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-700">0</span>
+            </div>
+            <div id="earlyWarningList" class="space-y-2.5 overflow-y-auto max-h-56 flex-1 pr-1">
+              <!-- Diisi via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: DATA SASARAN ==================== -->
+      <section id="tab-sasaran" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2 relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="searchSasaran" type="text" oninput="renderSasaranTable()" placeholder="Cari berdasarkan NIK, Nama, Blok, atau RT..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <select id="filterKategoriSasaran" onchange="renderSasaranTable()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Semua">Semua Kategori</option>
+              <option value="Bayi & Balita">Bayi & Balita</option>
+              <option value="Ibu Hamil">Ibu Hamil</option>
+              <option value="Remaja">Remaja</option>
+              <option value="Lansia">Lansia</option>
+            </select>
+          </div>
+          <button onclick="openModalSasaran()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Tambah Sasaran Baru
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase font-bold">
+                <tr>
+                  <th class="px-4 py-3.5">NIK / Nama Lengkap</th>
+                  <th class="px-4 py-3.5">Kategori</th>
+                  <th class="px-4 py-3.5">JK / Umur</th>
+                  <th class="px-4 py-3.5">Alamat Bumi Pesona Asri</th>
+                  <th class="px-4 py-3.5">No. HP</th>
+                  <th class="px-4 py-3.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="sasaranTableBody" class="divide-y divide-slate-100">
+                <!-- Diisi via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PELAYANAN 5 LANGKAH ==================== -->
+      <section id="tab-pelayanan" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Alur 5 Langkah Pelayanan Posyandu</h3>
+              <p class="text-xs text-slate-500">Catat penimbangan, evaluasi gizi otomatis, penyuluhan, dan imunisasi/rujukan.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">Tersimpan Otomatis</span>
+          </div>
+
+          <form id="formPelayanan" onsubmit="submitPelayanan(event)" class="space-y-6">
+            <!-- Langkah 1: Pendaftaran -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <div class="flex items-center gap-2 text-sm font-bold text-emerald-800">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">1</span>
+                Pendaftaran & Pilih Sasaran
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Warga / Sasaran *</label>
+                  <select id="pelSasaranId" required onchange="onSelectSasaranPelayanan()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <!-- Diisi via JS -->
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Pelayanan *</label>
+                  <input id="pelTanggal" type="date" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+              </div>
+              <div id="selectedSasaranInfo" class="text-xs text-slate-600 bg-white p-3 rounded-lg border border-slate-200 hidden"></div>
+            </div>
+
+            <!-- Langkah 2: Penimbangan & Pengukuran -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <div class="flex items-center gap-2 text-sm font-bold text-emerald-800">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">2</span>
+                Penimbangan & Pengukuran
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Berat Badan (kg) *</label>
+                  <input id="pelBB" type="number" step="0.1" min="1" max="200" required oninput="hitungStatusGiziPreview()" placeholder="Contoh: 11.4" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tinggi/Panjang (cm) *</label>
+                  <input id="pelTB" type="number" step="0.1" min="30" max="220" required oninput="hitungStatusGiziPreview()" placeholder="Contoh: 84.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Lingkar Kepala (cm)</label>
+                  <input id="pelLK" type="number" step="0.1" placeholder="46.0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">LiLA (cm)</label>
+                  <input id="pelLiLA" type="number" step="0.1" placeholder="14.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tekanan Darah</label>
+                  <input id="pelTD" type="text" placeholder="120/80 mmHg" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-4 pt-1">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input id="pelNaikBB" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                  Berat badan NAIK dibanding bulan lalu (N)
+                </label>
+              </div>
+            </div>
+
+            <!-- Langkah 3: Pencatatan & Evaluasi Otomatis -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <div class="flex items-center gap-2 text-sm font-bold text-emerald-800">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">3</span>
+                Evaluasi Status Gizi Otomatis
+              </div>
+              <div id="giziPreviewBox" class="p-3.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-slate-500">Hasil Analisis Sederhana (BB/TB & Umur):</div>
+                  <div id="giziPreviewText" class="text-sm font-bold text-slate-700 mt-0.5">Masukkan Berat & Tinggi Badan untuk melihat evaluasi.</div>
+                </div>
+                <span id="giziPreviewBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">-</span>
+              </div>
+            </div>
+
+            <!-- Langkah 4 & 5: Penyuluhan, PMT, Pelayanan Kesehatan -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                <div class="flex items-center gap-2 text-sm font-bold text-emerald-800">
+                  <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">4</span>
+                  Penyuluhan & PMT
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input id="pelPMT" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                  Diberikan PMT (Pemberian Makanan Tambahan)
+                </label>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Materi Penyuluhan / Konseling</label>
+                  <input id="pelPenyuluhan" type="text" placeholder="Misal: MP-ASI gizi seimbang, ASI eksklusif" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                <div class="flex items-center gap-2 text-sm font-bold text-emerald-800">
+                  <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center">5</span>
+                  Pelayanan Kesehatan & Rujukan
+                </div>
+                <div class="flex flex-wrap gap-3 text-xs font-semibold text-slate-700">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="pelVitA" type="checkbox" class="w-4 h-4 rounded text-emerald-600"> Vitamin A
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="pelObatCacing" type="checkbox" class="w-4 h-4 rounded text-emerald-600"> Obat Cacing
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="pelTTD" type="checkbox" class="w-4 h-4 rounded text-emerald-600"> Tablet Tambah Darah (TTD)
+                  </label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input id="pelImunisasi" type="text" placeholder="Imunisasi (misal: DPT-HB 3, Campak)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <select id="pelRujukan" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="Tidak Dirujuk">Tidak Dirujuk</option>
+                    <option value="Dirujuk ke Pustu Jelegong">Dirujuk ke Pustu Jelegong</option>
+                    <option value="Dirujuk ke Puskesmas Rancaekek">Dirujuk ke Puskesmas Rancaekek</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                Simpan Kunjungan & Perbarui Dashboard
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Riwayat Pelayanan Terakhir -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h4 class="font-bold text-sm text-slate-800">Riwayat Kunjungan & Penimbangan</h4>
+            <span id="riwayatCount" class="text-xs font-semibold text-slate-500">0 Data</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase font-bold">
+                <tr>
+                  <th class="px-4 py-3">Tanggal</th>
+                  <th class="px-4 py-3">Nama Sasaran</th>
+                  <th class="px-4 py-3">BB / TB</th>
+                  <th class="px-4 py-3">Status Gizi</th>
+                  <th class="px-4 py-3">Layanan</th>
+                  <th class="px-4 py-3">Rujukan</th>
+                </tr>
+              </thead>
+              <tbody id="riwayatTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: LAPORAN F1 / SIP ==================== -->
+      <section id="tab-laporan" class="hidden space-y-5">
+        <div class="no-print bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-slate-900">Rekapitulasi Bulanan F1-Posyandu / SIP</h3>
+            <p class="text-xs text-slate-500">Posyandu Anggrek Bulan RW 022 Bumi Pesona Asri &bull; Siap ekspor ke Excel (.csv) atau cetak PDF.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportLaporanXLSX()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Export Excel (.xlsx)
+            </button>
+            <button onclick="cetakLaporan()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Cetak / PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Print Header -->
+        <div class="print-only text-center mb-6 border-b-2 border-slate-800 pb-4">
+          <h2 class="text-xl font-bold uppercase">Laporan Bulanan F1-Posyandu / SIP</h2>
+          <p class="text-sm font-bold">Posyandu Anggrek Bulan RW 022 Bumi Pesona Asri</p>
+          <p class="text-xs font-semibold">Desa Jelegong, Kecamatan Rancaekek, Kabupaten Bandung, Jawa Barat</p>
+          <p id="printMeta" class="text-xs text-slate-600 mt-1"></p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-emerald-900 text-white text-xs uppercase font-bold">
+                <tr>
+                  <th class="px-4 py-3.5">Wilayah RT / RW 022</th>
+                  <th class="px-3 py-3.5 text-center">S</th>
+                  <th class="px-3 py-3.5 text-center">K</th>
+                  <th class="px-3 py-3.5 text-center">D</th>
+                  <th class="px-3 py-3.5 text-center">N</th>
+                  <th class="px-3 py-3.5 text-center">D/S (%)</th>
+                  <th class="px-3 py-3.5 text-center">Risiko Stunting</th>
+                  <th class="px-3 py-3.5 text-center">Vit. A</th>
+                  <th class="px-3 py-3.5 text-center">PMT</th>
+                </tr>
+              </thead>
+              <tbody id="laporanTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: DATA KADER PER RT ==================== -->
+      <section id="tab-kader" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-slate-900 text-base mb-1">Input Data Kader per RT (RW 022 Bumi Pesona Asri)</h3>
+          <p class="text-xs text-slate-500 mb-4">Catat nama kader aktif, jabatan/tugas, dan kontak untuk setiap wilayah RT 01 sampai RT 09.</p>
+          <form id="formKader" onsubmit="submitKader(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kader *</label>
+              <input id="kaderNama" type="text" required placeholder="Nama lengkap kader" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Wilayah RT *</label>
+              <select id="kaderRT" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="RT 01">RT 01 / RW 022</option>
+                <option value="RT 02">RT 02 / RW 022</option>
+                <option value="RT 03">RT 03 / RW 022</option>
+                <option value="RT 04">RT 04 / RW 022</option>
+                <option value="RT 05">RT 05 / RW 022</option>
+                <option value="RT 06">RT 06 / RW 022</option>
+                <option value="RT 07">RT 07 / RW 022</option>
+                <option value="RT 08">RT 08 / RW 022</option>
+                <option value="RT 09">RT 09 / RW 022 (Griya Langkah Waspada)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan / Tugas</label>
+              <select id="kaderJabatan" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="Ketua Kader">Ketua Kader</option>
+                <option value="Sekretaris">Sekretaris</option>
+                <option value="Bendahara">Bendahara</option>
+                <option value="Meja 1 - Pendaftaran">Meja 1 - Pendaftaran</option>
+                <option value="Meja 2 - Penimbangan">Meja 2 - Penimbangan</option>
+                <option value="Meja 3 - Pencatatan">Meja 3 - Pencatatan</option>
+                <option value="Meja 4 - Penyuluhan">Meja 4 - Penyuluhan</option>
+                <option value="Meja 5 - Pelayanan">Meja 5 - Pelayanan</option>
+                <option value="Anggota Kader">Anggota Kader</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp</label>
+              <input id="kaderHP" type="tel" placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                + Simpan Kader
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <h4 class="font-bold text-sm text-slate-800">Daftar Kader Posyandu</h4>
+              <span id="kaderCount" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">0 Kader</span>
+            </div>
+            <select id="filterKaderRT" onchange="renderKaderTable()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Semua">Semua RT (01 - 09)</option>
+              <option value="RT 01">RT 01 / RW 022</option>
+              <option value="RT 02">RT 02 / RW 022</option>
+              <option value="RT 03">RT 03 / RW 022</option>
+              <option value="RT 04">RT 04 / RW 022</option>
+              <option value="RT 05">RT 05 / RW 022</option>
+              <option value="RT 06">RT 06 / RW 022</option>
+              <option value="RT 07">RT 07 / RW 022</option>
+              <option value="RT 08">RT 08 / RW 022</option>
+              <option value="RT 09">RT 09 / RW 022</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase font-bold">
+                <tr>
+                  <th class="px-4 py-3">Nama Kader</th>
+                  <th class="px-4 py-3">Wilayah RT</th>
+                  <th class="px-4 py-3">Jabatan / Tugas</th>
+                  <th class="px-4 py-3">No. HP / WA</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="kaderTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <button onclick="switchTab('dashboard')" id="nav-mobile-dashboard" class="flex flex-col items-center gap-1 py-1.5 px-2.5 rounded-xl text-emerald-700 font-bold text-[10px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Dashboard
+    </button>
+    <button onclick="switchTab('sasaran')" id="nav-mobile-sasaran" class="flex flex-col items-center gap-1 py-1.5 px-2.5 rounded-xl text-slate-500 font-medium text-[10px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Sasaran
+    </button>
+    <button onclick="switchTab('pelayanan')" id="nav-mobile-pelayanan" class="flex flex-col items-center gap-1 py-1.5 px-2.5 rounded-xl text-slate-500 font-medium text-[10px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      Layanan
+    </button>
+    <button onclick="switchTab('kader')" id="nav-mobile-kader" class="flex flex-col items-center gap-1 py-1.5 px-2.5 rounded-xl text-slate-500 font-medium text-[10px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      Kader
+    </button>
+    <button onclick="switchTab('laporan')" id="nav-mobile-laporan" class="flex flex-col items-center gap-1 py-1.5 px-2.5 rounded-xl text-slate-500 font-medium text-[10px]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      Laporan
+    </button>
+  </nav>
+
+  <!-- Modal Tambah Sasaran Baru -->
+  <div id="modalSasaran" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+        <h3 class="font-bold text-lg text-slate-900">Tambah Sasaran Baru</h3>
+        <button onclick="closeModalSasaran()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="formSasaran" onsubmit="submitSasaran(event)" class="p-5 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">NIK (16 Digit) *</label>
+            <input id="inpNIK" type="text" maxlength="16" minlength="16" pattern="\d{16}" required placeholder="320428..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">No. KK (16 Digit) *</label>
+            <input id="inpKK" type="text" maxlength="16" minlength="16" pattern="\d{16}" required placeholder="320428..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
+          <input id="inpNama" type="text" required placeholder="Nama lengkap sesuai KK/KTP" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir *</label>
+            <input id="inpTglLahir" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Kelamin *</label>
+            <select id="inpJK" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="L">Laki-laki</option>
+              <option value="P">Perempuan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori *</label>
+            <select id="inpKategori" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="Bayi & Balita">Bayi & Balita</option>
+              <option value="Ibu Hamil">Ibu Hamil</option>
+              <option value="Remaja">Remaja</option>
+              <option value="Lansia">Lansia</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">RT / RW 022 *</label>
+            <select id="inpRT" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="RT 01">RT 01 / RW 022</option>
+              <option value="RT 02">RT 02 / RW 022</option>
+              <option value="RT 03">RT 03 / RW 022</option>
+              <option value="RT 04">RT 04 / RW 022</option>
+              <option value="RT 05">RT 05 / RW 022</option>
+              <option value="RT 06">RT 06 / RW 022</option>
+              <option value="RT 07">RT 07 / RW 022</option>
+              <option value="RT 08">RT 08 / RW 022</option>
+              <option value="RT 09">RT 09 / RW 022 (Griya Langkah Waspada)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Blok / No. Rumah *</label>
+            <input id="inpAlamat" type="text" required placeholder="Contoh: Blok B No. 12" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp</label>
+          <input id="inpHP" type="tel" placeholder="0812xxxxxxxx" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModalSasaran()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">Simpan Sasaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Reset Data -->
+  <div id="modalReset" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <div>
+        <h3 class="font-bold text-slate-900 text-base">Kosongkan Semua Data?</h3>
+        <p class="text-xs text-slate-500 mt-1">Semua Data Sasaran Terpadu dan Data Pelayanan 5 Langkah akan dihapus hingga kosong.</p>
+      </div>
+      <div class="flex gap-2 justify-center pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Batal</button>
+        <button onclick="executeResetData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">Ya, Kosongkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DAFTAR_RT = ['RT 01', 'RT 02', 'RT 03', 'RT 04', 'RT 05', 'RT 06', 'RT 07', 'RT 08', 'RT 09'];
+    const STORAGE_KEYS = {
+      sasaran: 'siposyandu_rw022_sasaran_v2',
+      kunjungan: 'siposyandu_rw022_kunjungan_v2',
+      kader: 'siposyandu_rw022_kader_v1',
+      sasaranRTPrefix: 'siposyandu_rw022_sasaran_',
+      kunjunganRTPrefix: 'siposyandu_rw022_kunjungan_'
+    };
+
+    const DEFAULT_SASARAN = [];
+    const DEFAULT_KUNJUNGAN = [];
+
+    let sasaranList = [];
+    let kunjunganList = [];
+    let kaderList = [];
+    let activeKaderId = '';
+    let chartSKDNInstance = null;
+    let chartGiziInstance = null;
+
+    function formatUmur(tglLahir) {
+      if (!tglLahir) return '-';
+      const lahir = new Date(tglLahir);
+      const now = new Date();
+      let tahun = now.getFullYear() - lahir.getFullYear();
+      let bulan = now.getMonth() - lahir.getMonth();
+      if (bulan < 0 || (bulan === 0 && now.getDate() < lahir.getDate())) {
+        tahun--;
+        bulan += 12;
+      }
+      if (tahun < 1) return `${Math.max(0, bulan)} bln`;
+      if (tahun < 5) return `${tahun} thn ${bulan} bln`;
+      return `${tahun} thn`;
+    }
+
+    function rtKey(rt) {
+      return rt.replace(/\s+/g, '_');
+    }
+
+    function evaluasiStatusGizi(kategori, bb, tb) {
+      if (kategori !== 'Bayi & Balita') {
+        const tbM = tb / 100;
+        const imt = bb / (tbM * tbM);
+        if (imt < 18.5) return { text: 'Kurus / Risiko KEK', level: 'warning' };
+        if (imt > 27) return { text: 'Berat Badan Lebih', level: 'warning' };
+        return { text: 'Normal / Ideal', level: 'normal' };
+      }
+      const rasio = bb / tb;
+      if (rasio < 0.105) return { text: 'Gizi Buruk / Sangat Kurang', level: 'danger' };
+      if (rasio < 0.12) return { text: 'Risiko Stunting / Gizi Kurang', level: 'warning' };
+      return { text: 'Gizi Baik / Normal', level: 'normal' };
+    }
+
+    function getFilteredData() {
+      const filterRT = document.getElementById('filterRT')?.value || 'Semua';
+      const bulan = document.getElementById('filterBulan')?.value || '12';
+      const tahun = document.getElementById('filterTahun')?.value || '2026';
+      const periode = `${tahun}-${bulan}`;
+      const filteredSasaran = filterRT === 'Semua'
+        ? sasaranList
+        : sasaranList.filter(s => s.rt === filterRT);
+      const sIds = new Set(filteredSasaran.map(s => s.id));
+      const filteredKunjungan = kunjunganList.filter(k => sIds.has(k.sasaranId) && k.tanggal.startsWith(periode));
+      return { filteredSasaran, filteredKunjungan };
+    }
+
+    function loadData() {
+      try {
+        const kd = localStorage.getItem(STORAGE_KEYS.kader);
+        kaderList = kd ? JSON.parse(kd) : [];
+
+        // Cek apakah sudah ada penyimpanan terpisah per RT
+        let hasPerRT = false;
+        let allS = [];
+        let allK = [];
+        DAFTAR_RT.forEach(rt => {
+          const rs = localStorage.getItem(STORAGE_KEYS.sasaranRTPrefix + rtKey(rt));
+          const rk = localStorage.getItem(STORAGE_KEYS.kunjunganRTPrefix + rtKey(rt));
+          if (rs !== null || rk !== null) {
+            hasPerRT = true;
+            if (rs) allS = allS.concat(JSON.parse(rs));
+            if (rk) allK = allK.concat(JSON.parse(rk));
+          }
+        });
+
+        if (hasPerRT) {
+          sasaranList = allS;
+          kunjunganList = allK;
+        } else {
+          // Migrasi otomatis dari penyimpanan gabungan lama ke per RT
+          const s = localStorage.getItem(STORAGE_KEYS.sasaran);
+          const k = localStorage.getItem(STORAGE_KEYS.kunjungan);
+          sasaranList = s ? JSON.parse(s) : JSON.parse(JSON.stringify(DEFAULT_SASARAN));
+          kunjunganList = k ? JSON.parse(k) : JSON.parse(JSON.stringify(DEFAULT_KUNJUNGAN));
+          saveData();
+        }
+      } catch (e) {
+        sasaranList = JSON.parse(JSON.stringify(DEFAULT_SASARAN));
+        kunjunganList = JSON.parse(JSON.stringify(DEFAULT_KUNJUNGAN));
+        kaderList = [];
+      }
+    }
+
+    function saveData() {
+      // Simpan terpisah per RT agar data masing-masing kader tidak tercampur
+      DAFTAR_RT.forEach(rt => {
+        const sRT = sasaranList.filter(s => s.rt === rt);
+        const sIds = new Set(sRT.map(s => s.id));
+        const kRT = kunjunganList.filter(k => sIds.has(k.sasaranId) || k.rt === rt);
+        localStorage.setItem(STORAGE_KEYS.sasaranRTPrefix + rtKey(rt), JSON.stringify(sRT));
+        localStorage.setItem(STORAGE_KEYS.kunjunganRTPrefix + rtKey(rt), JSON.stringify(kRT));
+      });
+      // Tetap simpan gabungan sebagai cadangan
+      localStorage.setItem(STORAGE_KEYS.sasaran, JSON.stringify(sasaranList));
+      localStorage.setItem(STORAGE_KEYS.kunjungan, JSON.stringify(kunjunganList));
+      localStorage.setItem(STORAGE_KEYS.kader, JSON.stringify(kaderList));
+      const now = new Date();
+      const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      const label = document.getElementById('lastSavedLabel');
+      if (label) label.textContent = `Tersimpan ${jam}`;
+      localStorage.setItem('siposyandu_rw022_last_saved', `${now.toLocaleDateString('id-ID')} ${jam}`);
+    }
+
+    function backupDataPerRT(rt) {
+      try {
+        saveData();
+        const sRT = sasaranList.filter(s => s.rt === rt);
+        const sIds = new Set(sRT.map(s => s.id));
+        const kRT = kunjunganList.filter(k => sIds.has(k.sasaranId) || k.rt === rt);
+        const payload = {
+          aplikasi: `SiPosyandu Anggrek Bulan RW 022 - ${rt}`,
+          rt,
+          exportedAt: new Date().toISOString(),
+          sasaranList: sRT,
+          kunjunganList: kRT
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Cadangan-${rtKey(rt)}-RW022-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Cadangan khusus ${rt} (${sRT.length} sasaran, ${kRT.length} kunjungan) berhasil disimpan!`);
+      } catch (err) {
+        showToast(`Gagal menyimpan cadangan ${rt}.`, 'error');
+      }
+    }
+
+    function simpanDanTandai() {
+      saveData();
+      showToast('Seluruh data berhasil disimpan! Anda dapat melanjutkan pendataan kapan saja.');
+    }
+
+    function backupDataJSON() {
+      try {
+        saveData();
+        const payload = {
+          aplikasi: 'SiPosyandu Anggrek Bulan RW 022 Bumi Pesona Asri',
+          exportedAt: new Date().toISOString(),
+          sasaranList,
+          kunjunganList,
+          kaderList
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const tgl = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `Cadangan-SiPosyandu-RW022-${tgl}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('File cadangan (.json) berhasil disimpan! Gunakan tombol "Lanjutkan" untuk membuka kembali.');
+      } catch (err) {
+        showToast('Gagal menyimpan file cadangan.', 'error');
+      }
+    }
+
+    function restoreDataJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.sasaranList) || !Array.isArray(parsed.kunjunganList)) {
+            showToast('Format file cadangan tidak valid.', 'error');
+            return;
+          }
+          if (parsed.rt) {
+            // Muat ulang khusus 1 RT tanpa menghapus data RT lain
+            const targetRT = parsed.rt;
+            const oldIds = new Set(sasaranList.filter(s => s.rt === targetRT).map(s => s.id));
+            sasaranList = sasaranList.filter(s => s.rt !== targetRT).concat(parsed.sasaranList);
+            kunjunganList = kunjunganList.filter(k => !oldIds.has(k.sasaranId) && k.rt !== targetRT).concat(parsed.kunjunganList);
+            saveData();
+            renderAll();
+            showToast(`Data khusus ${targetRT} berhasil dilanjutkan tanpa mengubah RT lain.`);
+            return;
+          }
+          sasaranList = parsed.sasaranList;
+          kunjunganList = parsed.kunjunganList;
+          kaderList = Array.isArray(parsed.kaderList) ? parsed.kaderList : [];
+          saveData();
+          renderAll();
+          showToast(`Data berhasil dimuat kembali (${sasaranList.length} sasaran, ${kunjunganList.length} kunjungan, ${kaderList.length} kader).`);
+        } catch (err) {
+          showToast('Gagal membaca file cadangan .json.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const color = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+      el.className = `${color} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3000);
+    }
+
+    function switchTab(tab) {
+      const tabs = ['dashboard', 'sasaran', 'pelayanan', 'laporan', 'kader'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+
+        const dBtn = document.getElementById(`nav-desktop-${t}`);
+        if (dBtn) {
+          if (t === tab) {
+            dBtn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-emerald-700 text-white shadow-sm';
+          } else {
+            dBtn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-100 hover:bg-emerald-800/80 transition-all';
+          }
+        }
+
+        const mBtn = document.getElementById(`nav-mobile-${t}`);
+        if (mBtn) {
+          mBtn.className = t === tab
+            ? 'flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-emerald-700 font-bold text-[10px]'
+            : 'flex flex-col items-center gap-1 py-1.5 px-3 rounded-xl text-slate-500 font-medium text-[10px]';
+        }
+      });
+    }
+
+    function changeRole(role) {
+      showToast(`Beralih tampilan ke peran: ${role}`, 'info');
+    }
+
+    function getActiveKader() {
+      return activeKaderId ? kaderList.find(k => k.id === activeKaderId) || null : null;
+    }
+
+    function populateActiveKaderSelect() {
+      const sel = document.getElementById('activeKaderSelect');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">Semua RT (Mode Umum)</option>` + kaderList.map(k =>
+        `<option value="${k.id}">${k.nama} (${k.rt})</option>`
+      ).join('');
+      if (activeKaderId && !kaderList.some(k => k.id === activeKaderId)) {
+        activeKaderId = '';
+      }
+      sel.value = activeKaderId;
+    }
+
+    function setActiveKader(id, goToSasaran = false) {
+      activeKaderId = id || '';
+      const kd = getActiveKader();
+      const sel = document.getElementById('activeKaderSelect');
+      if (sel) sel.value = activeKaderId;
+      const filterRT = document.getElementById('filterRT');
+      if (filterRT) filterRT.value = kd ? kd.rt : 'Semua';
+      renderAll();
+      if (kd) {
+        showToast(`Mode Kader Aktif: ${kd.nama} — menampilkan warga ${kd.rt} / RW 022.`, 'info');
+        if (goToSasaran) switchTab('sasaran');
+      } else {
+        showToast('Kembali ke Mode Umum (Semua RT 01 - 09).', 'info');
+      }
+    }
+
+    // ==================== RENDER DASHBOARD & CHARTS ====================
+    function renderDashboard() {
+      const { filteredSasaran, filteredKunjungan } = getFilteredData();
+      const balita = filteredSasaran.filter(s => s.kategori === 'Bayi & Balita');
+      const balitaIds = new Set(balita.map(b => b.id));
+      const kunjunganBalita = filteredKunjungan.filter(k => balitaIds.has(k.sasaranId));
+
+      const S = balita.length;
+      const K = balita.filter(b => b.kms).length;
+      const uniqueDitimbang = new Set(kunjunganBalita.map(k => k.sasaranId));
+      const D = uniqueDitimbang.size;
+      const N = kunjunganBalita.filter(k => k.naikBB).length;
+      const dsPct = S > 0 ? Math.round((D / S) * 100) : 0;
+      const ndPct = D > 0 ? Math.round((N / D) * 100) : 0;
+
+      document.getElementById('stat-S').textContent = S;
+      document.getElementById('stat-K').textContent = K;
+      document.getElementById('stat-D').textContent = D;
+      document.getElementById('stat-N').textContent = N;
+      document.getElementById('stat-DS').textContent = `${dsPct}%`;
+      document.getElementById('stat-ND').textContent = `${ndPct}%`;
+
+      // Early Warning List
+      const alerts = kunjunganBalita.filter(k => k.level === 'warning' || k.level === 'danger');
+      document.getElementById('badgeAlertCount').textContent = alerts.length;
+      const alertBox = document.getElementById('earlyWarningList');
+      if (alerts.length === 0) {
+        alertBox.innerHTML = `<div class="text-center py-8 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">Tidak ada balita berisiko stunting/gizi kurang pada filter ini.</div>`;
+      } else {
+        alertBox.innerHTML = alerts.map(a => {
+          const s = sasaranList.find(x => x.id === a.sasaranId);
+          const isDanger = a.level === 'danger';
+          return `
+            <div class="p-3 rounded-xl border ${isDanger ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-xs ${isDanger ? 'text-rose-900' : 'text-amber-900'}">${s ? s.nama : '-'}</div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDanger ? 'bg-rose-200 text-rose-800' : 'bg-amber-200 text-amber-800'}">${a.statusGizi}</span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-1">${s ? `${s.alamat}, ${s.rt} / RW 022` : ''} | BB: ${a.bb} kg, TB: ${a.tb} cm</div>
+              <div class="text-[11px] font-semibold text-slate-700 mt-0.5">Status: ${a.rujukan}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Chart.js SKDN
+      const ctxSKDN = document.getElementById('chartSKDN').getContext('2d');
+      if (chartSKDNInstance) chartSKDNInstance.destroy();
+      chartSKDNInstance = new Chart(ctxSKDN, {
+        type: 'bar',
+        data: {
+          labels: ['S (Sasaran)', 'K (KMS)', 'D (Timbang)', 'N (Naik)'],
+          datasets: [{
+            label: 'Jumlah Balita',
+            data: [S, K, D, N],
+            backgroundColor: ['#475569', '#0284c7', '#059669', '#0d9488'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      // Render Chart.js Gizi
+      const giziBaik = kunjunganBalita.filter(k => k.level === 'normal').length;
+      const giziWarning = kunjunganBalita.filter(k => k.level === 'warning').length;
+      const giziDanger = kunjunganBalita.filter(k => k.level === 'danger').length;
+      const ctxGizi = document.getElementById('chartGizi').getContext('2d');
+      if (chartGiziInstance) chartGiziInstance.destroy();
+      chartGiziInstance = new Chart(ctxGizi, {
+        type: 'doughnut',
+        data: {
+          labels: ['Gizi Baik', 'Risiko / Kurang', 'Gizi Buruk'],
+          datasets: [{
+            data: [giziBaik, giziWarning, giziDanger],
+            backgroundColor: ['#10b981', '#f59e0b', '#e11d48'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    // ==================== RENDER TABEL SASARAN ====================
+    function renderSasaranTable() {
+      const q = document.getElementById('searchSasaran').value.toLowerCase();
+      const kat = document.getElementById('filterKategoriSasaran').value;
+      const activeKader = getActiveKader();
+      const filtered = sasaranList.filter(s => {
+        const matchRT = !activeKader || s.rt === activeKader.rt;
+        const matchQ = s.nama.toLowerCase().includes(q) || s.nik.includes(q) || s.rt.toLowerCase().includes(q) || s.alamat.toLowerCase().includes(q);
+        const matchKat = kat === 'Semua' || s.kategori === kat;
+        return matchRT && matchQ && matchKat;
+      });
+      const tbody = document.getElementById('sasaranTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-500 text-sm">Data sasaran tidak ditemukan${activeKader ? ` untuk wilayah ${activeKader.rt}` : ''}.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(s => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="px-4 py-3">
+            <div class="font-bold text-slate-900">${s.nama}</div>
+            <div class="text-xs text-slate-500 font-mono">NIK: ${s.nik}</div>
+          </td>
+          <td class="px-4 py-3">
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+              s.kategori === 'Bayi & Balita' ? 'bg-emerald-100 text-emerald-800' :
+              s.kategori === 'Ibu Hamil' ? 'bg-pink-100 text-pink-800' :
+              s.kategori === 'Lansia' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'
+            }">${s.kategori}</span>
+          </td>
+          <td class="px-4 py-3 text-xs text-slate-700">
+            <div class="font-semibold">${s.jk === 'L' ? 'Laki-laki' : 'Perempuan'}</div>
+            <div class="text-slate-500">${formatUmur(s.tglLahir)}</div>
+          </td>
+          <td class="px-4 py-3 text-xs">
+            <div class="font-semibold text-slate-800">${s.alamat}</div>
+            <div class="text-slate-500">${s.rt} / RW 022, Bumi Pesona Asri</div>
+          </td>
+          <td class="px-4 py-3 text-xs text-slate-600 font-mono">${s.hp || '-'}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button onclick="quickLayanan('${s.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-semibold transition-colors mr-1">Layani</button>
+            <button onclick="hapusSasaran('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-semibold transition-colors">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function hapusSasaran(id) {
+      const s = sasaranList.find(x => x.id === id);
+      if (!s) return;
+      sasaranList = sasaranList.filter(x => x.id !== id);
+      kunjunganList = kunjunganList.filter(k => k.sasaranId !== id);
+      saveData();
+      renderAll();
+      showToast(`Sasaran "${s.nama}" berhasil dihapus.`, 'info');
+    }
+
+    function openModalSasaran() {
+      const activeKader = getActiveKader();
+      const inpRT = document.getElementById('inpRT');
+      if (activeKader && inpRT) inpRT.value = activeKader.rt;
+      document.getElementById('modalSasaran').classList.remove('hidden');
+      document.getElementById('modalSasaran').classList.add('flex');
+    }
+
+    function closeModalSasaran() {
+      document.getElementById('modalSasaran').classList.add('hidden');
+      document.getElementById('modalSasaran').classList.remove('flex');
+      document.getElementById('formSasaran').reset();
+    }
+
+    function submitSasaran(e) {
+      e.preventDefault();
+      const nik = document.getElementById('inpNIK').value.trim();
+      if (sasaranList.some(s => s.nik === nik)) {
+        showToast('NIK sudah terdaftar dalam database!', 'error');
+        return;
+      }
+      const newS = {
+        id: 's' + Date.now(),
+        nik,
+        kk: document.getElementById('inpKK').value.trim(),
+        nama: document.getElementById('inpNama').value.trim(),
+        tglLahir: document.getElementById('inpTglLahir').value,
+        jk: document.getElementById('inpJK').value,
+        kategori: document.getElementById('inpKategori').value,
+        rt: document.getElementById('inpRT').value,
+        alamat: document.getElementById('inpAlamat').value.trim(),
+        hp: document.getElementById('inpHP').value.trim(),
+        kms: true
+      };
+      sasaranList.unshift(newS);
+      saveData();
+      closeModalSasaran();
+      renderAll();
+      showToast(`Sasaran "${newS.nama}" berhasil ditambahkan!`);
+    }
+
+    // ==================== PELAYANAN 5 LANGKAH ====================
+    function populatePelayananSelect() {
+      const sel = document.getElementById('pelSasaranId');
+      const currentVal = sel.value;
+      const activeKader = getActiveKader();
+      const list = activeKader ? sasaranList.filter(s => s.rt === activeKader.rt) : sasaranList;
+      if (list.length === 0) {
+        sel.innerHTML = `<option value="">Belum ada warga terdaftar di ${activeKader ? activeKader.rt : 'RW 022'}</option>`;
+        document.getElementById('selectedSasaranInfo').classList.add('hidden');
+        return;
+      }
+      sel.innerHTML = list.map(s =>
+        `<option value="${s.id}">${s.nama} (${s.kategori} - ${s.rt} ${s.alamat})</option>`
+      ).join('');
+      if (currentVal && list.some(s => s.id === currentVal)) sel.value = currentVal;
+      onSelectSasaranPelayanan();
+    }
+
+    function quickLayanan(id) {
+      switchTab('pelayanan');
+      document.getElementById('pelSasaranId').value = id;
+      onSelectSasaranPelayanan();
+    }
+
+    function onSelectSasaranPelayanan() {
+      const id = document.getElementById('pelSasaranId').value;
+      const s = sasaranList.find(x => x.id === id);
+      const info = document.getElementById('selectedSasaranInfo');
+      if (s) {
+        info.classList.remove('hidden');
+        info.innerHTML = `<strong>${s.nama}</strong> &bull; NIK: <span class="font-mono">${s.nik}</span> &bull; ${s.kategori} &bull; Umur: ${formatUmur(s.tglLahir)} &bull; ${s.alamat}, ${s.rt} / RW 022 Bumi Pesona Asri`;
+        hitungStatusGiziPreview();
+      }
+    }
+
+    function hitungStatusGiziPreview() {
+      const id = document.getElementById('pelSasaranId').value;
+      const s = sasaranList.find(x => x.id === id);
+      const bb = parseFloat(document.getElementById('pelBB').value);
+      const tb = parseFloat(document.getElementById('pelTB').value);
+      const text = document.getElementById('giziPreviewText');
+      const badge = document.getElementById('giziPreviewBadge');
+      if (!s || !bb || !tb) {
+        text.textContent = 'Masukkan Berat & Tinggi Badan untuk melihat evaluasi.';
+        badge.textContent = '-';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600';
+        return;
+      }
+      const res = evaluasiStatusGizi(s.kategori, bb, tb);
+      text.textContent = res.text;
+      if (res.level === 'normal') {
+        badge.textContent = 'NORMAL';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else if (res.level === 'warning') {
+        badge.textContent = 'WASPADA';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+      } else {
+        badge.textContent = 'RISIKO TINGGI';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+      }
+    }
+
+    function submitPelayanan(e) {
+      e.preventDefault();
+      const sasaranId = document.getElementById('pelSasaranId').value;
+      const s = sasaranList.find(x => x.id === sasaranId);
+      if (!s) {
+        showToast('Pilih warga terlebih dahulu sebelum menyimpan pelayanan.', 'error');
+        return;
+      }
+      const bb = parseFloat(document.getElementById('pelBB').value);
+      const tb = parseFloat(document.getElementById('pelTB').value);
+      const evalGizi = evaluasiStatusGizi(s.kategori, bb, tb);
+      const activeKader = getActiveKader();
+
+      const newK = {
+        id: 'k' + Date.now(),
+        sasaranId,
+        rt: s.rt,
+        tanggal: document.getElementById('pelTanggal').value,
+        bb, tb,
+        lk: document.getElementById('pelLK').value || '-',
+        lila: document.getElementById('pelLiLA').value || '-',
+        td: document.getElementById('pelTD').value || '-',
+        naikBB: document.getElementById('pelNaikBB').checked,
+        statusGizi: evalGizi.text,
+        level: evalGizi.level,
+        pmt: document.getElementById('pelPMT').checked,
+        penyuluhan: document.getElementById('pelPenyuluhan').value || '-',
+        vitA: document.getElementById('pelVitA').checked,
+        obatCacing: document.getElementById('pelObatCacing').checked,
+        ttd: document.getElementById('pelTTD').checked,
+        imunisasi: document.getElementById('pelImunisasi').value || '-',
+        rujukan: document.getElementById('pelRujukan').value,
+        kaderNama: activeKader ? activeKader.nama : 'Kader Posyandu'
+      };
+      kunjunganList.unshift(newK);
+      saveData();
+      document.getElementById('formPelayanan').reset();
+      document.getElementById('pelTanggal').value = '2026-12-22';
+      renderAll();
+      showToast('Data pelayanan 5 langkah berhasil disimpan!');
+    }
+
+    function renderRiwayatTable() {
+      const tbody = document.getElementById('riwayatTableBody');
+      const activeKader = getActiveKader();
+      const sIds = activeKader ? new Set(sasaranList.filter(s => s.rt === activeKader.rt).map(s => s.id)) : null;
+      const list = activeKader ? kunjunganList.filter(k => sIds.has(k.sasaranId)) : kunjunganList;
+      document.getElementById('riwayatCount').textContent = `${list.length} Data`;
+      tbody.innerHTML = list.map(k => {
+        const s = sasaranList.find(x => x.id === k.sasaranId);
+        const badgeClass = k.level === 'normal'
+          ? 'bg-emerald-100 text-emerald-800'
+          : k.level === 'warning'
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-rose-100 text-rose-800';
+        const layanan = [];
+        if (k.pmt) layanan.push('PMT');
+        if (k.vitA) layanan.push('Vit.A');
+        if (k.obatCacing) layanan.push('Obat Cacing');
+        if (k.ttd) layanan.push('TTD');
+        if (k.imunisasi && k.imunisasi !== '-') layanan.push(k.imunisasi);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-xs font-mono text-slate-600">${k.tanggal}</td>
+            <td class="px-4 py-3">
+              <div class="font-bold text-slate-900 text-xs">${s ? s.nama : '-'}</div>
+              <div class="text-[11px] text-slate-500">${s ? `${s.rt} • ${s.alamat}` : ''}${k.kaderNama ? ` • Kader: ${k.kaderNama}` : ''}</div>
+            </td>
+            <td class="px-4 py-3 text-xs font-semibold text-slate-700">${k.bb} kg / ${k.tb} cm</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">${k.statusGizi}</span></td>
+            <td class="px-4 py-3 text-xs text-slate-600">${layanan.join(', ') || '-'}</td>
+            <td class="px-4 py-3 text-xs font-medium text-slate-700">${k.rujukan}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== LAPORAN F1 / SIP & EXPORT CSV ====================
+    function getRekapRows() {
+      const bulan = document.getElementById('filterBulan').value;
+      const tahun = document.getElementById('filterTahun').value;
+      const filterRT = document.getElementById('filterRT').value;
+      const periode = `${tahun}-${bulan}`;
+      const rows = [];
+
+      const listRT = filterRT === 'Semua' ? DAFTAR_RT : [filterRT];
+      listRT.forEach(rt => {
+        const balita = sasaranList.filter(s => s.rt === rt && s.kategori === 'Bayi & Balita');
+        const bIds = new Set(balita.map(b => b.id));
+        const kunj = kunjunganList.filter(k => bIds.has(k.sasaranId) && k.tanggal.startsWith(periode));
+        const S = balita.length;
+        const K = balita.filter(b => b.kms).length;
+        const D = new Set(kunj.map(k => k.sasaranId)).size;
+        const N = kunj.filter(k => k.naikBB).length;
+        const ds = S > 0 ? Math.round((D / S) * 100) : 0;
+        const stunting = kunj.filter(k => k.level === 'warning' || k.level === 'danger').length;
+        const vitA = kunj.filter(k => k.vitA).length;
+        const pmt = kunj.filter(k => k.pmt).length;
+        rows.push({ rt, S, K, D, N, ds, stunting, vitA, pmt });
+      });
+      return rows;
+    }
+
+    function renderLaporanTable() {
+      const rows = getRekapRows();
+      const tbody = document.getElementById('laporanTableBody');
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3">
+            <div class="font-bold text-slate-900">${r.rt} / RW 022</div>
+            <div class="text-xs text-slate-500">Bumi Pesona Asri, Jelegong</div>
+          </td>
+          <td class="px-3 py-3 text-center font-semibold">${r.S}</td>
+          <td class="px-3 py-3 text-center font-semibold">${r.K}</td>
+          <td class="px-3 py-3 text-center font-bold text-emerald-700">${r.D}</td>
+          <td class="px-3 py-3 text-center font-bold text-teal-700">${r.N}</td>
+          <td class="px-3 py-3 text-center font-bold">${r.ds}%</td>
+          <td class="px-3 py-3 text-center font-bold ${r.stunting > 0 ? 'text-rose-600' : 'text-slate-500'}">${r.stunting}</td>
+          <td class="px-3 py-3 text-center">${r.vitA}</td>
+          <td class="px-3 py-3 text-center">${r.pmt}</td>
+        </tr>
+      `).join('');
+      const bulan = document.getElementById('filterBulan').value;
+      const tahun = document.getElementById('filterTahun').value;
+      document.getElementById('printMeta').textContent = `Periode: ${bulan}/${tahun} | Dicetak melalui SiPosyandu Anggrek Bulan RW 022`;
+    }
+
+    function exportLaporanCSV() {
+      const rows = getRekapRows();
+      const header = ['RT / RW 022', 'S', 'K', 'D', 'N', 'D/S (%)', 'Risiko Stunting', 'Vitamin A', 'PMT'];
+      const csvLines = [header.join(',')];
+      rows.forEach(r => {
+        csvLines.push([r.rt, r.S, r.K, r.D, r.N, r.ds, r.stunting, r.vitA, r.pmt].join(','));
+      });
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan-F1-Posyandu-Anggrek-Bulan-RW022-${document.getElementById('filterTahun').value}-${document.getElementById('filterBulan').value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Laporan CSV berhasil diunduh!');
+    }
+
+    async function exportLaporanXLSX() {
+      try {
+        if (typeof ExcelJS === 'undefined') {
+          exportLaporanCSV();
+          return;
+        }
+        const bulanEl = document.getElementById('filterBulan');
+        const namaBulan = bulanEl.options[bulanEl.selectedIndex].text;
+        const tahun = document.getElementById('filterTahun').value;
+        const { filteredSasaran, filteredKunjungan } = getFilteredData();
+        const rekapRows = getRekapRows();
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'SiPosyandu Anggrek Bulan RW 022';
+
+        const headerFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF065F46' } };
+        const headerFont = { color: { argb: 'FFFFFFFF' }, bold: true, size: 11 };
+        const borderThin = {
+          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+
+        // Sheet 1: Rekap F1 & SKDN
+        const ws1 = wb.addWorksheet('Rekap F1 & SKDN');
+        ws1.mergeCells('A1:I1');
+        ws1.getCell('A1').value = `LAPORAN F1-POSYANDU ANGGREK BULAN RW 022 - ${namaBulan.toUpperCase()} ${tahun}`;
+        ws1.getCell('A1').font = { bold: true, size: 13, color: { argb: 'FF065F46' } };
+        ws1.getCell('A1').alignment = { horizontal: 'center' };
+        ws1.addRow([]);
+        const h1 = ws1.addRow(['Wilayah RT / RW 022', 'S', 'K', 'D', 'N', 'D/S (%)', 'Risiko Stunting', 'Vitamin A', 'PMT']);
+        h1.eachCell(c => { c.fill = headerFill; c.font = headerFont; c.alignment = { horizontal: 'center' }; c.border = borderThin; });
+        let tS = 0, tK = 0, tD = 0, tN = 0, tSt = 0, tVit = 0, tPmt = 0;
+        rekapRows.forEach(r => {
+          tS += r.S; tK += r.K; tD += r.D; tN += r.N; tSt += r.stunting; tVit += r.vitA; tPmt += r.pmt;
+          const row = ws1.addRow([`${r.rt} / RW 022`, r.S, r.K, r.D, r.N, `${r.ds}%`, r.stunting, r.vitA, r.pmt]);
+          row.eachCell((c, idx) => { c.border = borderThin; c.alignment = { horizontal: idx === 1 ? 'left' : 'center' }; });
+        });
+        const tDs = tS > 0 ? Math.round((tD / tS) * 100) : 0;
+        const totRow = ws1.addRow(['TOTAL', tS, tK, tD, tN, `${tDs}%`, tSt, tVit, tPmt]);
+        totRow.eachCell((c, idx) => {
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD1FAE5' } };
+          c.font = { bold: true, color: { argb: 'FF064E3B' } };
+          c.border = borderThin;
+          c.alignment = { horizontal: idx === 1 ? 'left' : 'center' };
+        });
+        ws1.columns = [{ width: 24 }, { width: 8 }, { width: 8 }, { width: 8 }, { width: 8 }, { width: 12 }, { width: 16 }, { width: 12 }, { width: 10 }];
+
+        // Sheet 2: Data Sasaran
+        const ws2 = wb.addWorksheet('Data Sasaran');
+        const h2 = ws2.addRow(['NIK', 'No. KK', 'Nama Lengkap', 'Kategori', 'JK', 'Tgl Lahir', 'RT', 'Alamat', 'No. HP']);
+        h2.eachCell(c => { c.fill = headerFill; c.font = headerFont; c.border = borderThin; });
+        filteredSasaran.forEach(s => {
+          const row = ws2.addRow([s.nik, s.kk, s.nama, s.kategori, s.jk, s.tglLahir, s.rt, s.alamat, s.hp || '-']);
+          row.eachCell(c => { c.border = borderThin; });
+        });
+        ws2.columns = [{ width: 20 }, { width: 20 }, { width: 24 }, { width: 16 }, { width: 6 }, { width: 14 }, { width: 10 }, { width: 22 }, { width: 16 }];
+
+        // Sheet 3: Pelayanan 5 Langkah
+        const ws3 = wb.addWorksheet('Pelayanan 5 Langkah');
+        const h3 = ws3.addRow(['Tanggal', 'Nama Sasaran', 'RT', 'BB (kg)', 'TB (cm)', 'Naik BB', 'Status Gizi', 'Rujukan', 'Kader']);
+        h3.eachCell(c => { c.fill = headerFill; c.font = headerFont; c.border = borderThin; });
+        filteredKunjungan.forEach(k => {
+          const s = sasaranList.find(x => x.id === k.sasaranId);
+          const row = ws3.addRow([k.tanggal, s ? s.nama : '-', s ? s.rt : k.rt, k.bb, k.tb, k.naikBB ? 'Ya' : 'Tidak', k.statusGizi, k.rujukan, k.kaderNama || '-']);
+          row.eachCell(c => { c.border = borderThin; });
+        });
+        ws3.columns = [{ width: 14 }, { width: 24 }, { width: 10 }, { width: 10 }, { width: 10 }, { width: 10 }, { width: 24 }, { width: 24 }, { width: 18 }];
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Laporan-SiPosyandu-Anggrek-Bulan-RW022-${tahun}-${bulanEl.value}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Laporan Excel (.xlsx) 3 sheet berhasil diunduh!');
+      } catch (err) {
+        showToast('Gagal mengekspor Excel (.xlsx), mencoba format CSV...', 'info');
+        exportLaporanCSV();
+      }
+    }
+
+    // ==================== RESET DATA ====================
+    function confirmResetData() {
+      document.getElementById('modalReset').classList.remove('hidden');
+      document.getElementById('modalReset').classList.add('flex');
+    }
+
+    function closeResetModal() {
+      document.getElementById('modalReset').classList.add('hidden');
+      document.getElementById('modalReset').classList.remove('flex');
+    }
+
+    function executeResetData() {
+      sasaranList = [];
+      kunjunganList = [];
+      kaderList = [];
+      saveData();
+      closeResetModal();
+      renderAll();
+      showToast('Data Sasaran Terpadu, Pelayanan 5 Langkah, dan Data Kader berhasil dikosongkan!', 'info');
+    }
+
+    // ==================== DATA KADER PER RT ====================
+    function submitKader(e) {
+      e.preventDefault();
+      const newKader = {
+        id: 'kd' + Date.now(),
+        nama: document.getElementById('kaderNama').value.trim(),
+        rt: document.getElementById('kaderRT').value,
+        jabatan: document.getElementById('kaderJabatan').value,
+        hp: document.getElementById('kaderHP').value.trim()
+      };
+      kaderList.push(newKader);
+      saveData();
+      document.getElementById('formKader').reset();
+      populateActiveKaderSelect();
+      renderKaderTable();
+      showToast(`Kader "${newKader.nama}" (${newKader.rt}) berhasil disimpan!`);
+    }
+
+    function hapusKader(id) {
+      const kd = kaderList.find(x => x.id === id);
+      if (!kd) return;
+      kaderList = kaderList.filter(x => x.id !== id);
+      if (activeKaderId === id) activeKaderId = '';
+      saveData();
+      populateActiveKaderSelect();
+      renderKaderTable();
+      showToast(`Data kader "${kd.nama}" dihapus.`, 'info');
+    }
+
+    function renderKaderTable() {
+      const filterRT = document.getElementById('filterKaderRT').value;
+      const filtered = filterRT === 'Semua' ? kaderList : kaderList.filter(k => k.rt === filterRT);
+      document.getElementById('kaderCount').textContent = `${filtered.length} Kader`;
+      const tbody = document.getElementById('kaderTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-500 text-xs">Belum ada data kader untuk filter ini. Silakan tambah kader melalui form di atas.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(k => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="px-4 py-3 font-bold text-slate-900">${k.nama}</td>
+          <td class="px-4 py-3 text-xs font-semibold text-emerald-700">${k.rt} / RW 022</td>
+          <td class="px-4 py-3 text-xs text-slate-700">${k.jabatan}</td>
+          <td class="px-4 py-3 text-xs font-mono text-slate-600">${k.hp || '-'}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button onclick="setActiveKader('${k.id}', true)" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-semibold transition-colors mr-1">Mulai Pendataan</button>
+            <button onclick="backupDataPerRT('${k.rt}')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white text-xs font-semibold transition-colors mr-1" title="Simpan cadangan khusus ${k.rt}">Simpan RT</button>
+            <button onclick="hapusKader('${k.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-semibold transition-colors">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== NETWORK STATUS ====================
+    function updateNetworkStatus() {
+      const badge = document.getElementById('networkBadge');
+      const text = document.getElementById('networkText');
+      if (navigator.onLine) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        text.textContent = 'Online';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+        text.textContent = 'Offline (Lokal)';
+      }
+    }
+
+    // ==================== RENDER ALL ====================
+    function renderAll() {
+      populateActiveKaderSelect();
+      renderDashboard();
+      renderSasaranTable();
+      populatePelayananSelect();
+      renderRiwayatTable();
+      renderLaporanTable();
+      renderKaderTable();
+    }
+
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    window.onload = function() {
+      loadData();
+      const last = localStorage.getItem('siposyandu_rw022_last_saved');
+      const label = document.getElementById('lastSavedLabel');
+      if (last && label) label.textContent = `Tersimpan ${last}`;
+      document.getElementById('pelTanggal').value = '2026-12-22';
+      updateNetworkStatus();
+      renderAll();
+    };
+  </script>
+</body>
+</html>

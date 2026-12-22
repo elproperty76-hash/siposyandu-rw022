@@ -1,0 +1,303 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== Global Helpers ====================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'el.property76@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRT(rt) {
+      return rt in ['RT 01', 'RT 02', 'RT 03', 'RT 04', 'RT 05', 'RT 06', 'RT 07', 'RT 08', 'RT 09'];
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimeStr(t) {
+      return t is string && t.size() == 5 && t.matches('^\\d{2}:\\d{2}$');
+    }
+
+    // ==================== Validation Blueprints ====================
+    function isValidSasaran(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.nik is string && data.nik.size() == 16 && data.nik.matches('^\\d{16}$')
+        && data.kk is string && data.kk.size() == 16 && data.kk.matches('^\\d{16}$')
+        && data.nama is string && data.nama.size() >= 1 && data.nama.size() <= 120
+        && isValidDateStr(data.tglLahir)
+        && data.jk in ['L', 'P']
+        && data.kategori in ['Bayi & Balita', 'Ibu Hamil', 'Remaja', 'Lansia']
+        && isValidRT(data.rt)
+        && data.alamat is string && data.alamat.size() >= 1 && data.alamat.size() <= 200
+        && data.hp is string && data.hp.size() <= 25
+        && data.kms is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidKunjungan(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.sasaranId is string && isValidId(data.sasaranId)
+        && isValidRT(data.rt)
+        && isValidDateStr(data.tanggal)
+        && (data.bb is int || data.bb is float) && data.bb > 0 && data.bb <= 300
+        && (data.tb is int || data.tb is float) && data.tb > 0 && data.tb <= 250
+        && data.lk is string && data.lk.size() >= 1 && data.lk.size() <= 20
+        && data.lila is string && data.lila.size() >= 1 && data.lila.size() <= 20
+        && data.td is string && data.td.size() >= 1 && data.td.size() <= 30
+        && data.naikBB is bool
+        && data.statusGizi is string && data.statusGizi.size() >= 1 && data.statusGizi.size() <= 60
+        && data.level in ['normal', 'warning', 'danger']
+        && data.pmt is bool
+        && data.penyuluhan is string && data.penyuluhan.size() <= 250
+        && data.vitA is bool
+        && data.obatCacing is bool
+        && data.ttd is bool
+        && data.imunisasi is string && data.imunisasi.size() <= 120
+        && data.rujukan in ['Tidak Dirujuk', 'Dirujuk ke Pustu Jelegong', 'Dirujuk ke Puskesmas Rancaekek']
+        && data.kaderNama is string && data.kaderNama.size() >= 1 && data.kaderNama.size() <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidKader(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.nama is string && data.nama.size() >= 1 && data.nama.size() <= 100
+        && isValidRT(data.rt)
+        && data.jabatan in [
+          'Ketua Kader',
+          'Sekretaris',
+          'Bendahara',
+          'Meja 1 - Pendaftaran',
+          'Meja 2 - Penimbangan',
+          'Meja 3 - Pencatatan',
+          'Meja 4 - Penyuluhan',
+          'Meja 5 - Pelayanan',
+          'Anggota Kader'
+        ]
+        && data.hp is string && data.hp.size() <= 25
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJadwal(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.judul is string && data.judul.size() >= 1 && data.judul.size() <= 120
+        && data.kategori in [
+          'Penimbangan Balita',
+          'Pemeriksaan Ibu Hamil',
+          'Imunisasi',
+          'Penyuluhan & PMT',
+          'Lansia & Remaja',
+          'Rapat Kader'
+        ]
+        && isValidDateStr(data.tanggal)
+        && isValidTimeStr(data.waktuMulai)
+        && isValidTimeStr(data.waktuSelesai)
+        && data.lokasi is string && data.lokasi.size() >= 1 && data.lokasi.size() <= 150
+        && (data.rt == 'Semua RT' || isValidRT(data.rt))
+        && data.penanggungJawab is string && data.penanggungJawab.size() >= 1 && data.penanggungJawab.size() <= 100
+        && data.catatan is string && data.catatan.size() <= 300
+        && data.status in ['Terjadwal', 'Berlangsung', 'Selesai', 'Dibatalkan']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidImunisasi(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.sasaranId is string && isValidId(data.sasaranId)
+        && data.sasaranNama is string && data.sasaranNama.size() >= 1 && data.sasaranNama.size() <= 120
+        && isValidRT(data.rt)
+        && data.jenisVaksin is string && data.jenisVaksin.size() >= 1 && data.jenisVaksin.size() <= 80
+        && data.dosis is string && data.dosis.size() >= 1 && data.dosis.size() <= 40
+        && isValidDateStr(data.tanggal)
+        && data.petugas is string && data.petugas.size() >= 1 && data.petugas.size() <= 100
+        && data.nomorBatch is string && data.nomorBatch.size() <= 50
+        && data.tglBerikutnya is string && data.tglBerikutnya.size() <= 10 && data.tglBerikutnya.matches('^(|\\d{4}-\\d{2}-\\d{2})$')
+        && data.reaksiKipi is string && data.reaksiKipi.size() <= 200
+        && data.status in ['Sudah Diberikan', 'Terjadwal']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ==================== Admins Collection (Read-Self Only) ====================
+    match /admins/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // ==================== Sasaran Collection ====================
+    match /sasaran/{sasaranId} {
+      allow get: if isVerified() && isValidId(sasaranId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(sasaranId)
+        && isValidSasaran(incoming())
+        && incoming().keys().hasAll(['ownerId', 'nik', 'kk', 'nama', 'tglLahir', 'jk', 'kategori', 'rt', 'alamat', 'hp', 'kms', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'nik', 'kk', 'nama', 'tglLahir', 'jk', 'kategori', 'rt', 'alamat', 'hp', 'kms', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(sasaranId)
+        && isValidSasaran(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['nik', 'kk', 'nama', 'tglLahir', 'jk', 'kategori', 'rt', 'alamat', 'hp', 'kms', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(sasaranId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ==================== Kunjungan Collection ====================
+    match /kunjungan/{kunjunganId} {
+      allow get: if isVerified() && isValidId(kunjunganId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(kunjunganId)
+        && isValidKunjungan(incoming())
+        && incoming().keys().hasAll(['ownerId', 'sasaranId', 'rt', 'tanggal', 'bb', 'tb', 'lk', 'lila', 'td', 'naikBB', 'statusGizi', 'level', 'pmt', 'penyuluhan', 'vitA', 'obatCacing', 'ttd', 'imunisasi', 'rujukan', 'kaderNama', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'sasaranId', 'rt', 'tanggal', 'bb', 'tb', 'lk', 'lila', 'td', 'naikBB', 'statusGizi', 'level', 'pmt', 'penyuluhan', 'vitA', 'obatCacing', 'ttd', 'imunisasi', 'rujukan', 'kaderNama', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/sasaran/$(incoming().sasaranId))
+        && (get(/databases/$(database)/documents/sasaran/$(incoming().sasaranId)).data.ownerId == request.auth.uid || isAdmin());
+      allow update: if isVerified()
+        && isValidId(kunjunganId)
+        && isValidKunjungan(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().sasaranId == existing().sasaranId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['rt', 'tanggal', 'bb', 'tb', 'lk', 'lila', 'td', 'naikBB', 'statusGizi', 'level', 'pmt', 'penyuluhan', 'vitA', 'obatCacing', 'ttd', 'imunisasi', 'rujukan', 'kaderNama', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(kunjunganId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ==================== Kader Collection ====================
+    match /kader/{kaderId} {
+      allow get: if isVerified() && isValidId(kaderId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(kaderId)
+        && isValidKader(incoming())
+        && incoming().keys().hasAll(['ownerId', 'nama', 'rt', 'jabatan', 'hp', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'nama', 'rt', 'jabatan', 'hp', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(kaderId)
+        && isValidKader(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['nama', 'rt', 'jabatan', 'hp', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(kaderId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ==================== Jadwal Kegiatan Bulanan Collection ====================
+    match /jadwal/{jadwalId} {
+      allow get: if isVerified() && isValidId(jadwalId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(jadwalId)
+        && isValidJadwal(incoming())
+        && incoming().keys().hasAll(['ownerId', 'judul', 'kategori', 'tanggal', 'waktuMulai', 'waktuSelesai', 'lokasi', 'rt', 'penanggungJawab', 'catatan', 'status', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'judul', 'kategori', 'tanggal', 'waktuMulai', 'waktuSelesai', 'lokasi', 'rt', 'penanggungJawab', 'catatan', 'status', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(jadwalId)
+        && isValidJadwal(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid
+            && !(existing().status in ['Selesai', 'Dibatalkan'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['judul', 'kategori', 'tanggal', 'waktuMulai', 'waktuSelesai', 'lokasi', 'rt', 'penanggungJawab', 'catatan', 'status', 'updatedAt'])) ||
+          (existing().ownerId == request.auth.uid
+            && !(existing().status in ['Selesai', 'Dibatalkan'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(jadwalId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // ==================== Imunisasi Collection ====================
+    match /imunisasi/{imunisasiId} {
+      allow get: if isVerified() && isValidId(imunisasiId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(imunisasiId)
+        && isValidImunisasi(incoming())
+        && incoming().keys().hasAll(['ownerId', 'sasaranId', 'sasaranNama', 'rt', 'jenisVaksin', 'dosis', 'tanggal', 'petugas', 'nomorBatch', 'tglBerikutnya', 'reaksiKipi', 'status', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'sasaranId', 'sasaranNama', 'rt', 'jenisVaksin', 'dosis', 'tanggal', 'petugas', 'nomorBatch', 'tglBerikutnya', 'reaksiKipi', 'status', 'createdAt', 'updatedAt'])
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/sasaran/$(incoming().sasaranId))
+        && (get(/databases/$(database)/documents/sasaran/$(incoming().sasaranId)).data.ownerId == request.auth.uid || isAdmin());
+      allow update: if isVerified()
+        && isValidId(imunisasiId)
+        && isValidImunisasi(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().sasaranId == existing().sasaranId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['sasaranNama', 'rt', 'jenisVaksin', 'dosis', 'tanggal', 'petugas', 'nomorBatch', 'tglBerikutnya', 'reaksiKipi', 'status', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(imunisasiId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+  }
+}

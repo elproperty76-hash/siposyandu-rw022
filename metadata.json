@@ -1,0 +1,6 @@
+{
+  "name": "SiPosyandu Anggrek Bulan RW 022",
+  "description": "Sistem Informasi Posyandu Anggrek Bulan RW 022 Bumi Pesona Asri, Desa Jelegong, Kec. Rancaekek, Kab. Bandung.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

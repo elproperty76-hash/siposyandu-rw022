@@ -1,0 +1,418 @@
+{
+  "entities": {
+    "Sasaran": {
+      "title": "Sasaran",
+      "description": "Data sasaran terpadu Posyandu (Bayi & Balita, Ibu Hamil, Remaja, Lansia) di RW 022 Bumi Pesona Asri.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID pengguna Firebase pemilik data."
+        },
+        "nik": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 16,
+          "pattern": "^\\d{16}$",
+          "description": "Nomor Induk Kependudukan 16 digit."
+        },
+        "kk": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 16,
+          "pattern": "^\\d{16}$",
+          "description": "Nomor Kartu Keluarga 16 digit."
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nama lengkap sasaran."
+        },
+        "tglLahir": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Tanggal lahir format YYYY-MM-DD."
+        },
+        "jk": {
+          "type": "string",
+          "enum": ["L", "P"],
+          "description": "Jenis kelamin."
+        },
+        "kategori": {
+          "type": "string",
+          "enum": ["Bayi & Balita", "Ibu Hamil", "Remaja", "Lansia"],
+          "description": "Kategori sasaran Posyandu."
+        },
+        "rt": {
+          "type": "string",
+          "enum": ["RT 01", "RT 02", "RT 03", "RT 04", "RT 05", "RT 06", "RT 07", "RT 08", "RT 09"],
+          "description": "Wilayah RT di RW 022."
+        },
+        "alamat": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Blok atau nomor rumah."
+        },
+        "hp": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 25,
+          "description": "Nomor HP atau WhatsApp."
+        },
+        "kms": {
+          "type": "boolean",
+          "description": "Kepemilikan buku KMS/KIA."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp saat data dibuat."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp saat data diperbarui."
+        }
+      },
+      "required": ["ownerId", "nik", "kk", "nama", "tglLahir", "jk", "kategori", "rt", "alamat", "hp", "kms", "createdAt", "updatedAt"]
+    },
+    "Kunjungan": {
+      "title": "Kunjungan",
+      "description": "Catatan pelayanan 5 langkah dan hasil penimbangan sasaran.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sasaranId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rt": {
+          "type": "string",
+          "enum": ["RT 01", "RT 02", "RT 03", "RT 04", "RT 05", "RT 06", "RT 07", "RT 08", "RT 09"]
+        },
+        "tanggal": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "bb": {
+          "type": "number"
+        },
+        "tb": {
+          "type": "number"
+        },
+        "lk": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "lila": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "td": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "naikBB": {
+          "type": "boolean"
+        },
+        "statusGizi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "level": {
+          "type": "string",
+          "enum": ["normal", "warning", "danger"]
+        },
+        "pmt": {
+          "type": "boolean"
+        },
+        "penyuluhan": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250
+        },
+        "vitA": {
+          "type": "boolean"
+        },
+        "obatCacing": {
+          "type": "boolean"
+        },
+        "ttd": {
+          "type": "boolean"
+        },
+        "imunisasi": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "rujukan": {
+          "type": "string",
+          "enum": ["Tidak Dirujuk", "Dirujuk ke Pustu Jelegong", "Dirujuk ke Puskesmas Rancaekek"]
+        },
+        "kaderNama": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "sasaranId", "rt", "tanggal", "bb", "tb", "lk", "lila", "td", "naikBB", "statusGizi", "level", "pmt", "penyuluhan", "vitA", "obatCacing", "ttd", "imunisasi", "rujukan", "kaderNama", "createdAt", "updatedAt"]
+    },
+    "Kader": {
+      "title": "Kader",
+      "description": "Data kader aktif Posyandu Anggrek Bulan per wilayah RT.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "rt": {
+          "type": "string",
+          "enum": ["RT 01", "RT 02", "RT 03", "RT 04", "RT 05", "RT 06", "RT 07", "RT 08", "RT 09"]
+        },
+        "jabatan": {
+          "type": "string",
+          "enum": [
+            "Ketua Kader",
+            "Sekretaris",
+            "Bendahara",
+            "Meja 1 - Pendaftaran",
+            "Meja 2 - Penimbangan",
+            "Meja 3 - Pencatatan",
+            "Meja 4 - Penyuluhan",
+            "Meja 5 - Pelayanan",
+            "Anggota Kader"
+          ]
+        },
+        "hp": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 25
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "nama", "rt", "jabatan", "hp", "createdAt", "updatedAt"]
+    },
+    "Jadwal": {
+      "title": "Jadwal",
+      "description": "Jadwal kegiatan bulanan Posyandu Anggrek Bulan RW 022.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "judul": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kategori": {
+          "type": "string",
+          "enum": [
+            "Penimbangan Balita",
+            "Pemeriksaan Ibu Hamil",
+            "Imunisasi",
+            "Penyuluhan & PMT",
+            "Lansia & Remaja",
+            "Rapat Kader"
+          ]
+        },
+        "tanggal": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "waktuMulai": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "waktuSelesai": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "lokasi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "rt": {
+          "type": "string",
+          "enum": ["Semua RT", "RT 01", "RT 02", "RT 03", "RT 04", "RT 05", "RT 06", "RT 07", "RT 08", "RT 09"]
+        },
+        "penanggungJawab": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "catatan": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Terjadwal", "Berlangsung", "Selesai", "Dibatalkan"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "judul", "kategori", "tanggal", "waktuMulai", "waktuSelesai", "lokasi", "rt", "penanggungJawab", "catatan", "status", "createdAt", "updatedAt"]
+    },
+    "Imunisasi": {
+      "title": "Imunisasi",
+      "description": "Data pencatatan vaksinasi dan imunisasi balita maupun ibu hamil.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sasaranId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sasaranNama": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "rt": {
+          "type": "string",
+          "enum": ["RT 01", "RT 02", "RT 03", "RT 04", "RT 05", "RT 06", "RT 07", "RT 08", "RT 09"]
+        },
+        "jenisVaksin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "dosis": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "tanggal": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "petugas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "nomorBatch": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 50
+        },
+        "tglBerikutnya": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10,
+          "pattern": "^(|\\d{4}-\\d{2}-\\d{2})$"
+        },
+        "reaksiKipi": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Sudah Diberikan", "Terjadwal"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "sasaranId", "sasaranNama", "rt", "jenisVaksin", "dosis", "tanggal", "petugas", "nomorBatch", "tglBerikutnya", "reaksiKipi", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/sasaran/{sasaranId}": {
+      "schema": { "$ref": "#/entities/Sasaran" },
+      "description": "Koleksi data sasaran terpadu (balita, ibu hamil, remaja, lansia)."
+    },
+    "/kunjungan/{kunjunganId}": {
+      "schema": { "$ref": "#/entities/Kunjungan" },
+      "description": "Koleksi riwayat pelayanan 5 langkah dan penimbangan."
+    },
+    "/kader/{kaderId}": {
+      "schema": { "$ref": "#/entities/Kader" },
+      "description": "Koleksi data kader aktif per RT."
+    },
+    "/jadwal/{jadwalId}": {
+      "schema": { "$ref": "#/entities/Jadwal" },
+      "description": "Koleksi jadwal kegiatan bulanan Posyandu."
+    },
+    "/imunisasi/{imunisasiId}": {
+      "schema": { "$ref": "#/entities/Imunisasi" },
+      "description": "Koleksi catatan imunisasi balita dan ibu hamil."
+    }
+  }
+}
